@@ -16,13 +16,11 @@
     "sourceMap": true,
     "moduleResolution": "node"
   },
-  "include": [
-    "*.ts"
-  ],
+  "include": ["*.ts"],
   "files": [
-    "dayplanner.ts",
+    "old/dayplanner.ts",
     "gemini-llm.ts",
-    "dayplanner-tests.ts"
+    "old/dayplanner-tests.ts"
   ],
   "exclude": [
     "node_modules",
