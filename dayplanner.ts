@@ -14,6 +14,7 @@ export interface Activity {
  export interface Assignment {
     activity: Activity;
     startTime: number; // in half-hour slots from midnight
+    importance: number; // 0-5 scale
 }
 
 export class DayPlanner {
@@ -37,14 +38,16 @@ export class DayPlanner {
         this.activities = this.activities.filter(a => a !== activity);
     }
 
-    assignActivity(activity: Activity, startTime: number): void {
+    assignActivity(activity: Activity, startTime: number, importance: number): void {
         // Remove any existing assignment for this activity
         this.unassignActivity(activity);
         
         // Create new assignment
         const assignment: Assignment = {
             activity,
-            startTime
+            startTime, 
+            importance,
+
         };
         
         this.assignments.push(assignment);
@@ -103,11 +106,12 @@ export class DayPlanner {
 
         const criticalRequirements = [
             "1. ONLY assign the activities listed above - do NOT add any new activities",
-            "2. Use ONLY valid time slots (0-47)",
-            "3. Avoid conflicts - don't overlap activities",
+            "2. Use ONLY valid time slots (between 0 and 47). NEVER assign a start time outside this range",
+            "3. NEVER schedule conflicts - NEVER allow overlapping activities",
             "4. Consider the duration of each activity when scheduling",
             "5. Use appropriate time slots based on the preferences above",
-            "6. Never assign an activity to more than one time slot"
+            "6. Never assign an activity to more than one time slot",
+            "7. NEVER assign an activity to a time slot that would cause it to extend past the end of the day (slot 47)"
         ];
 
         if (existingAssignments.length > 0) {
@@ -131,6 +135,10 @@ TIME SYSTEM:
 - There are 48 slots total (24 hours x 2)
 - Valid slots are 0-47 (midnight to 11:30 PM)
 
+IMPORTANCE SYSTEM:
+- Each assignment must include an importance level from 0 to 5
+- 0 = Not important, 5 = Very important
+
 ${existingAssignmentsSection}ACTIVITIES TO SCHEDULE (ONLY THESE - DO NOT ADD OTHERS):
 ${this.activitiesToString(activities)}
 
@@ -142,7 +150,8 @@ Return your response as a JSON object with this exact structure:
   "assignments": [
     {
       "title": "exact activity title from the list above",
-      "startTime": valid_slot_number_0_to_47
+      "startTime": valid_slot_number_0_to_47,
+      "importance": importance_level_0_to_5
     }
   ]
 }
@@ -178,7 +187,7 @@ Return ONLY the JSON object, no additional text.`;
             }
 
             const issues: string[] = [];
-            const validatedAssignments: { activity: Activity; startTime: number }[] = [];
+            const validatedAssignments: { activity: Activity; startTime: number, importance: number }[] = [];
             const occupiedSlots = new Map<number, Activity>();
 
             for (const existingAssignment of this.assignments) {
@@ -193,7 +202,7 @@ Return ONLY the JSON object, no additional text.`;
                     continue;
                 }
 
-                const { title, startTime } = rawAssignment as { title?: unknown; startTime?: unknown };
+                const { title, startTime, importance } = rawAssignment as { title?: unknown; startTime?: unknown; importance?: unknown };
 
                 if (typeof title !== 'string' || title.trim().length === 0) {
                     issues.push('Assignment is missing a valid activity title.');
@@ -215,6 +224,16 @@ Return ONLY the JSON object, no additional text.`;
 
                 if (startTime < 0 || startTime > 47) {
                     issues.push(`Activity "${title}" has an out-of-range start time (${startTime}).`);
+                    continue;
+                }
+
+                if (typeof importance !== 'number' || !Number.isInteger(importance)) {
+                    issues.push(`Activity "${title}" has a non-integer importance level.`);
+                    continue
+                }
+
+                if (importance < 0 || importance > 5) {
+                    issues.push(`Activity "${title}" has an out-of-range importance level (${importance}).`);
                     continue;
                 }
 
@@ -245,7 +264,7 @@ Return ONLY the JSON object, no additional text.`;
                     occupiedSlots.set(startTime + offset, activity);
                 }
 
-                validatedAssignments.push({ activity, startTime });
+                validatedAssignments.push({ activity, startTime, importance });
             }
 
             if (issues.length > 0) {
@@ -253,7 +272,7 @@ Return ONLY the JSON object, no additional text.`;
             }
 
             for (const assignment of validatedAssignments) {
-                this.assignActivity(assignment.activity, assignment.startTime);
+                this.assignActivity(assignment.activity, assignment.startTime, assignment.importance);
                 console.log(`✅ Assigned "${assignment.activity.title}" to ${this.formatTimeSlot(assignment.startTime)}`);
             }
             
@@ -342,7 +361,7 @@ Return ONLY the JSON object, no additional text.`;
                 
                 // Only show the start of each activity (not every half-hour)
                 const isActivityStart = activities.some(activity => 
-                    this.assignments.find(a => a.activity === activity)?.startTime === slot
+                    this.assignments.find(a => a.activity === activity && a.importance >= 3)?.startTime === slot
                 );
                 
                 if (isActivityStart) {

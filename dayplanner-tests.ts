@@ -43,13 +43,13 @@ export async function testManualScheduling(): Promise<void> {
     
     // Manually assign activities to time slots
     console.log('⏰ Manually assigning activities...');
-    planner.assignActivity(breakfast, 14); // 7:00 AM
-    planner.assignActivity(workout, 16); // 8:00 AM
-    planner.assignActivity(study, 20); // 10:00 AM
-    planner.assignActivity(lunch, 26); // 1:00 PM
-    planner.assignActivity(meeting, 30); // 3:00 PM
-    planner.assignActivity(dinner, 38); // 7:00 PM
-    planner.assignActivity(reading, 42); // 9:00 PM
+    planner.assignActivity(breakfast, 14, 4); // 7:00 AM
+    planner.assignActivity(workout, 16, 4); // 8:00 AM
+    planner.assignActivity(study, 20, 4); // 10:00 AM
+    planner.assignActivity(lunch, 26, 4); // 1:00 PM
+    planner.assignActivity(meeting, 30, 4); // 3:00 PM
+    planner.assignActivity(dinner, 38, 4); // 7:00 PM
+    planner.assignActivity(reading, 42, 4); // 9:00 PM
     
     // Display the schedule
     planner.displaySchedule();
@@ -114,8 +114,8 @@ export async function testMixedScheduling(): Promise<void> {
     
     // Manually assign some activities
     console.log('⏰ Manually assigning breakfast and workout...');
-    planner.assignActivity(breakfast, 14); // 7:00 AM
-    planner.assignActivity(workout, 16); // 8:00 AM
+    planner.assignActivity(breakfast, 14, 2); // 7:00 AM
+    planner.assignActivity(workout, 16, 4); // 8:00 AM
     
     // Display partial schedule
     console.log('\n📅 Partial schedule after manual assignments:');
