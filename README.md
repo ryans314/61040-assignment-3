@@ -99,3 +99,24 @@ searchLLM(library: Library, criteria: String): (annotations: List\[Annotations\\
 
 
 **notes** Location is some representation of location in a file, not specified in the concept but assumed to exist natively in python/file representations
+
+## UI Sketches
+
+### Step 1 - Searching a Document
+
+[Searching a document with AI](assets/Assignment3step1.png)
+
+The LLM has the context of the user's search query, the document/library the user is currently in, and the annotations associated with that document/library
+g. 
+
+### Step 2 - Getting Results
+
+[AI summary of results](assets/Assignment3step2.png)
+
+### Step 3 - Explaining Results
+
+[AI explaining why a result was included](assets/Assignment3step3.png)
+
+### User Journey
+
+Atlas (the user) has finished reading and annotating Great Expectations, and needs to make a report about some of the themes in the book. They use the AI-augmented search to find their annotations about character growth, and the application responds with an llm-generated overview of the search results and a list of annotations. Atlas can click on each search result to either go to its page or view an llm-generated reason as to why it was included and its relevance to the search criteria. 
