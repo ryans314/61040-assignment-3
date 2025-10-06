@@ -20,7 +20,9 @@
   "files": [
     "old/dayplanner.ts",
     "gemini-llm.ts",
-    "old/dayplanner-tests.ts"
+    "old/dayplanner-tests.ts",
+    "annotation.ts",
+    "annotation-tests.ts",
   ],
   "exclude": [
     "node_modules",
