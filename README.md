@@ -352,3 +352,10 @@ The goal of this experiment was to see if the LLM could search for annotations o
 
         Return ONLY the JSON object, with no additional text or formatting. Do NOT include any line breaks, indentation, backticks, or any other characters outside of the JSON object. You must NOT attempt to use markdown formatting, or any other formatting. Just return a plaintext JSON object.
         Ensure the JSON is properly formatted and valid, and does NOT start with \`\`\`json
+
+## Validators
+
+Three plausible issues that are validated are:
+1. LLM output is not formatted into a parse-able JSON file
+2. LLM output identifies non-existant (out of bounds) annotations
+3. LLM output identifies content from incorrect documents (this is only validated such that no incorrect document annotations have a score > 3, since all scores <=3 are excluded, and the llm doesn't like excluding them sometimes)

@@ -170,9 +170,13 @@ export class AnnotationSystem {
 
     async searchLLM(document: Document, criteria: string, llm: GeminiLLM): Promise<{annotation: Annotation, score: number, reason: String}[]> {
         const prompt = this.createSearchPrompt(document, this.annotations, criteria);
-        // console.log("\nLLM PROMPT: ", prompt, "\n");
         const response = await llm.executeLLM(prompt);
-        // console.log("\nLLM RESPONSE: ", response, "\n");
+        
+        //Validate the LLM output
+        if (!this.validateLLMOutput(criteria, document, response)) {
+            throw new Error("LLM output failed validation. See console for details.");
+        }
+
         const llmResults = JSON.parse(response).results;
         
         const searchResults: {"annotation": Annotation, "score": number, "reason": String}[] = [];
@@ -187,10 +191,6 @@ export class AnnotationSystem {
                 reason: result.relevance_reason,
             })
         }
-
-        // for (const result of searchResults) {
-        //     console.log(`---------------------------------------\nAnnotation: ${result.annotation.content} \nScore: ${result.score}\nReason: ${result.reason}\n`);
-        // }
 
         return searchResults;
     }
@@ -231,6 +231,42 @@ export class AnnotationSystem {
         });
     }
 
+    private validateLLMOutput(searchCriteria: string, document: Document, output: string): boolean {
+        const issues: string[] = [];
+
+        try {
+            const parsedResults = JSON.parse(output);
+        } catch (error) {
+            console.log("Error parsing JSON:", error);
+            return false;
+        }
+
+        const parsedResults = JSON.parse(output);
+
+        if (!parsedResults.results || !Array.isArray(parsedResults.results)) {
+            console.log("Error: LLM output does not contain a valid 'results' array.");
+            return false;
+        }
+
+        for (const result of parsedResults.results) {
+
+            if (typeof result.index !== 'number' || result.index < 0 || result.index >= this.annotations.length) {
+                issues.push(`LLM output contains an invalid annotation index: ${result.index}.\n`);
+            } else {
+                const annotation = this.annotations[result.index];
+                if (annotation.document.title !== document.title && result.score > 3) {
+                    issues.push(`LLM output includes annotation index ${result.index} which is in the wrong document. Expected ${document.title}, got ${annotation.document.title} Annotation Details: ${JSON.stringify(result)}`);
+                }
+            }
+        }
+
+        if (issues.length > 0) {
+            console.log("Validation issues found:");
+            issues.forEach(issue => console.log(`- ${issue}`));
+            return false;
+        }
+        return true;
+    }
 
 
 
